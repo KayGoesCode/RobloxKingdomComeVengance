@@ -177,6 +177,50 @@ for _, s in ipairs(spots) do
 	end)
 end
 
+-- DRAGON TAMING
+local altar = make(Vector3.new(10, 3, 10), Vector3.new(0, 1.5, 0), Color3.fromRGB(60, 20, 20), Enum.Material.Basalt)
+label(altar, "Dragon Altar: 10 diamonds")
+
+prompt(altar, "Tame dragon", function(player)
+	local k = kingdomOf(player)
+	if gameOver or not k or k.dragon or k.Diamond < 10 then return end
+	k.Diamond -= 10
+	k.dragon = true
+
+	local top = k.pos + Vector3.new(0, 45, 0)
+	make(Vector3.new(5, 4, 14), top, k.color, Enum.Material.Slate)
+	make(Vector3.new(4, 3, 5), top + Vector3.new(0, 3, -9), k.color, Enum.Material.Slate)
+	make(Vector3.new(30, 0.5, 8), top, k.color, Enum.Material.Slate)
+	refresh()
+end)
+
+for _, v in ipairs(villages) do
+	local well = v.text.Parent.Parent
+	local ready = 0
+
+	local burn = Instance.new("ProximityPrompt")
+	burn.ActionText = "Dragon fire"
+	burn.KeyboardKeyCode = Enum.KeyCode.F
+	burn.UIOffset = Vector2.new(0, 80)
+	burn.HoldDuration = 1
+	burn.MaxActivationDistance = 14
+	burn.RequiresLineOfSight = false
+	burn.Parent = well
+
+	burn.Triggered:Connect(function(player)
+		local k = kingdomOf(player)
+		if gameOver or not k or not k.dragon or v.owner == k or os.clock() < ready then return end
+		ready = os.clock() + 60
+		v.guards = math.max(0, v.guards - 10)
+
+		local fire = Instance.new("Fire")
+		fire.Size = 20
+		fire.Parent = well
+		task.delay(4, function() fire:Destroy() end)
+		refresh()
+	end)
+end
+
 local function join(player)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Hud"
