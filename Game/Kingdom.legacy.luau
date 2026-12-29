@@ -1,6 +1,6 @@
 local Players = game:GetService("Players")
 
-local WIN = 7
+local WIN = 5
 local gameOver = false
 local kingdoms, villages = {}, {}
 
